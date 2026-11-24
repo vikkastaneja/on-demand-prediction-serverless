@@ -1,0 +1,4 @@
+{
+    "VisibilityTimeout": "360",
+    "RedrivePolicy": "{\"deadLetterTargetArn\":\"arn:aws:sqs:us-west-2:852168652094:training-jobs-dlq\",\"maxReceiveCount\":\"3\"}"
+}

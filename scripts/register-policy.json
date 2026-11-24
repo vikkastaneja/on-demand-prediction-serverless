@@ -1,0 +1,15 @@
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Effect": "Allow",
+            "Action": "dynamodb:PutItem",
+            "Resource": "arn:aws:dynamodb:us-west-2:852168652094:table/models"
+        },
+        {
+            "Effect": "Allow",
+            "Action": "dynamodb:ConditionCheckItem",
+            "Resource": "arn:aws:dynamodb:us-west-2:852168652094:table/tenants"
+        }
+    ]
+}

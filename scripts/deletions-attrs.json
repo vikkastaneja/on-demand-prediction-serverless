@@ -1,0 +1,4 @@
+{
+  "VisibilityTimeout": "300",
+  "RedrivePolicy": "{\"deadLetterTargetArn\":\"arn:aws:sqs:us-west-2:852168652094:tenant-deletions-dlq\",\"maxReceiveCount\":\"3\"}"
+}

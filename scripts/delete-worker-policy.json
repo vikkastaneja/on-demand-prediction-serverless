@@ -1,0 +1,43 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["dynamodb:GetItem", "dynamodb:UpdateItem"],
+      "Resource": "arn:aws:dynamodb:us-west-2:852168652094:table/tenants"
+    },
+    {
+      "Effect": "Allow",
+      "Action": "s3:GetBucketVersioning",
+      "Resource": "arn:aws:s3:::einstein-lite-d5nyoz"
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:GetQueueAttributes"],
+      "Resource": "arn:aws:sqs:us-west-2:852168652094:tenant-deletions"
+    },
+    {
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::einstein-lite-d5nyoz",
+      "Condition": {
+        "StringLike": {
+          "s3:prefix": ["raw/*", "models/*"]
+        }
+      }
+    },
+    {
+      "Effect": "Allow",
+      "Action": "s3:DeleteObject",
+      "Resource": [
+        "arn:aws:s3:::einstein-lite-d5nyoz/raw/*",
+        "arn:aws:s3:::einstein-lite-d5nyoz/models/*"
+      ]
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["dynamodb:Query", "dynamodb:BatchWriteItem"],
+      "Resource": "arn:aws:dynamodb:us-west-2:852168652094:table/models"
+    }
+  ]
+}

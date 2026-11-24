@@ -1,0 +1,7 @@
+.terraform/
+*.tfstate*
+*.zip
+__pycache__/
+venv/
+.env
+.vscode/settings.json

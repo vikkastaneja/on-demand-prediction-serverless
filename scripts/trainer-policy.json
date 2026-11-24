@@ -1,0 +1,25 @@
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Effect": "Allow",
+            "Action": ["dynamodb:GetItem", "dynamodb:UpdateItem"],
+            "Resource": "arn:aws:dynamodb:us-west-2:852168652094:table/tenants"
+        },
+        {
+            "Effect": "Allow",
+            "Action": ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:GetQueueAttributes"],
+            "Resource": "arn:aws:sqs:us-west-2:852168652094:training-jobs"
+        },
+        {
+            "Effect": "Allow",
+            "Action": "s3:GetObject",
+            "Resource": "arn:aws:s3:::einstein-lite-d5nyoz/raw/*"
+        },
+        {
+            "Effect":"Allow",
+            "Action":"s3:PutObject",
+            "Resource":"arn:aws:s3:::einstein-lite-d5nyoz/models/*"
+        }
+    ]
+}
