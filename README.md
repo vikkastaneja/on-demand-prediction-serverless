@@ -27,15 +27,16 @@ Requests must be signed with AWS SigV4 using IAM credentials authorized to invok
 
 ## Setup
 
-This repository currently requires an existing deployment. Terraform provisioning is not yet implemented.
+Terraform provisions the shared AWS infrastructure. The commands below assume Windows PowerShell; the current Lambda packaging paths are Windows-specific.
 
 Prerequisites:
 
-- Python 3.11
-- AWS credentials and permissions for the deployed resources
-- An API and resources configured in `us-west-2`
+- Python 3.11, Terraform 1.10 or later, and AWS CLI
+- AWS credentials with permissions to create and use the resources
+- An AWS account with no conflicting resources using the fixed names in `terraform/`
+- A separate, private S3 state bucket; see [DAY2_REPRODUCTION.md](./DAY2_REPRODUCTION.md#remote-state-setup-and-migration)
 
-From the repository root in PowerShell:
+From the repository root:
 
 ```powershell
 python -m venv venv
@@ -43,11 +44,40 @@ python -m venv venv
 python -m pip install -r requirements.txt
 ```
 
-Set the deployed API URL and bucket:
+Confirm the AWS account, set the state bucket name, initialize Terraform, and review the plan:
 
 ```powershell
-$env:EINSTEIN_API_URL = 'https://YOUR-API-ID.execute-api.us-west-2.amazonaws.com'
-$env:EINSTEIN_TRAINING_BUCKET = 'YOUR-BUCKET-NAME'
+$account = aws sts get-caller-identity --query Account --output text
+if ($LASTEXITCODE -ne 0 -or $account -notmatch '^\d{12}$') {
+  throw "Could not determine the AWS account."
+}
+$account
+$stateBucket = "einstein-lite-tfstate-$account-usw2"
+```
+
+Confirm that the displayed account is the intended one before initializing:
+
+```powershell
+terraform -chdir=terraform init -backend-config="bucket=$stateBucket"
+terraform -chdir=terraform validate
+terraform -chdir=terraform plan
+```
+
+The naming convention selects the state bucket; it does not create it. For an existing local-state deployment, follow the migration instructions rather than running a fresh initialization blindly.
+
+If the plan is correct for your account, apply it and review the new plan before confirming:
+
+```powershell
+terraform -chdir=terraform apply
+```
+
+Resources use `us-west-2`. Provisioning and tests may incur AWS charges. The S3 backend is configured with encryption and lock files. State and local backups may contain sensitive information and must not be committed or shared. Access to the state bucket must be restricted with appropriate AWS permissions.
+
+Set the API URL and bucket from the Terraform outputs:
+
+```powershell
+$env:EINSTEIN_API_URL = terraform -chdir=terraform output -raw api_url
+$env:EINSTEIN_TRAINING_BUCKET = terraform -chdir=terraform output -raw training_bucket
 ```
 
 The test scripts currently expect DynamoDB tables named `tenants` and `models`.
@@ -83,9 +113,12 @@ The DLQ drill is in `scripts/e2e-dlq-test.py`. It intentionally creates failed w
 - `src/` — Lambda handlers and work tracking
 - `scripts/` — deployment helpers, tests, and recovery tools
 - `tests/` — local unit tests
-- `terraform/` — reserved for the planned Terraform rebuild
+- `terraform/` — Terraform configuration for the shared infrastructure
 - `PROGRESS.md` — deployment status, operational details, and recovery guidance
+- `DAY2_REPRODUCTION.md` — Terraform rebuild and validation walkthrough
 
 ## Cleanup limitations
 
 Offboarding removes tenant training objects, model objects, and model registry rows. It does not purge logs, queue messages, backups, or warm Lambda caches. Versioned S3 buckets are not supported by the delete worker.
+
+`terraform destroy` can permanently delete tables, tombstones, and queue messages. The application bucket has `force_destroy = false`, so a nonempty bucket must be handled separately. Lambda-created CloudWatch log groups and the separately created state bucket are not managed by this Terraform configuration and may remain after destroy. Review data retention and costs before cleanup.
