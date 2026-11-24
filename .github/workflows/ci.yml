@@ -24,7 +24,7 @@ jobs:
               run: python -m pip install -r requirements.txt
 
             - name: Run unit tests
-              run: python -m unittests discover -s tests -v
+              run: python -m unittest discover -s tests -v
 
             - name: Set up Terraform
               uses: hashicorp/setup-terraform@v3
@@ -32,7 +32,7 @@ jobs:
                 terraform_version: "1.10.5"
 
             - name: Check Terraform formatting
-              run: terraform -chdir=terraform fmt -check -recursion
+              run: terraform -chdir=terraform fmt -check -recursive
 
             - name: Initialize Terraform without Backend
               run: terraform -chdir=terraform init -backend=false -lockfile=readonly
